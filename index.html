@@ -1,0 +1,3291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>姑苏梦寻 H5 可玩原型</title>
+  <style>
+    :root {
+      --ink: #17221f;
+      --muted: #63716d;
+      --paper: #f7f3ea;
+      --paper-2: #fffaf0;
+      --jade: #0d766e;
+      --jade-dark: #084f49;
+      --cinnabar: #b43d2f;
+      --gold: #c49a47;
+      --blue: #355c7d;
+      --line: rgba(23, 34, 31, 0.12);
+      --shadow: 0 18px 48px rgba(23, 34, 31, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(13, 118, 110, 0.18), transparent 28%),
+        radial-gradient(circle at 82% 12%, rgba(180, 61, 47, 0.12), transparent 25%),
+        linear-gradient(135deg, #e5eee9 0%, #f6efe1 52%, #d9e7e2 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .phone {
+      width: min(430px, 100%);
+      height: min(880px, calc(100vh - 36px));
+      min-height: 720px;
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 30px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.54), rgba(255,255,255,0)),
+        repeating-linear-gradient(90deg, rgba(13, 118, 110, 0.025) 0 1px, transparent 1px 18px);
+    }
+
+    header {
+      padding: 18px 20px 14px;
+      background: rgba(255, 250, 240, 0.86);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-nav {
+      display: flex;
+      min-height: 32px;
+      margin-bottom: 6px;
+    }
+
+    .back-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(13, 118, 110, 0.18);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(255,255,255,0.58);
+      color: var(--jade-dark);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .back-btn.active {
+      display: inline-flex;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--cinnabar);
+      color: #fff8ed;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      border: 1px solid rgba(13, 118, 110, 0.2);
+      color: var(--jade-dark);
+      background: rgba(13, 118, 110, 0.08);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress {
+      margin-top: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .bar {
+      height: 8px;
+      background: rgba(23, 34, 31, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--jade), var(--gold));
+      transition: width 260ms ease;
+    }
+
+    main {
+      overflow: auto;
+      padding: 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100%;
+      animation: rise 260ms ease both;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 8px 0;
+    }
+
+    .mode-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .mode {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: rgba(255,250,240,0.78);
+      border: 1px solid rgba(13,118,110,0.14);
+      text-align: center;
+    }
+
+    .mode strong {
+      display: block;
+      color: var(--jade-dark);
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .mode span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .project-kicker {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(180,61,47,0.09);
+      color: var(--cinnabar);
+      border: 1px solid rgba(180,61,47,0.16);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .hero-brief {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,250,240,0.74);
+      border: 1px solid rgba(13,118,110,0.13);
+      color: var(--jade-dark);
+      font-size: 13px;
+      line-height: 1.65;
+      font-weight: 800;
+    }
+
+    .demo-brief {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .demo-point {
+      min-height: 64px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(196,154,71,0.22);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .demo-point strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--cinnabar);
+      font-size: 12px;
+    }
+
+    .hero-art {
+      position: relative;
+      height: 270px;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(8,79,73,0.04), rgba(8,79,73,0.42)),
+        url("assets/pingjiang-dream-hero.png") center / cover;
+      border: 1px solid rgba(13, 118, 110, 0.18);
+    }
+
+    .bridge {
+      position: absolute;
+      left: -18px;
+      right: -18px;
+      bottom: 72px;
+      height: 90px;
+      border: 13px solid rgba(8,79,73,0.72);
+      border-bottom: 0;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .water {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 102px;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0 2px, transparent 2px 16px),
+        linear-gradient(180deg, rgba(13,118,110,0.1), rgba(13,118,110,0.38));
+    }
+
+    .window {
+      position: absolute;
+      right: 28px;
+      top: 28px;
+      width: 88px;
+      height: 120px;
+      border: 10px solid rgba(180,61,47,0.82);
+      border-radius: 44px 44px 6px 6px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45);
+    }
+
+    .moon {
+      position: absolute;
+      left: 38px;
+      top: 34px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255,250,240,0.86);
+      box-shadow: 0 0 24px rgba(255,250,240,0.7);
+    }
+
+    .hero-art .bridge,
+    .hero-art .water,
+    .hero-art .window,
+    .hero-art .moon {
+      display: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 42px;
+      letter-spacing: 0;
+      line-height: 1.08;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 25px;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.72;
+      color: #2d3c38;
+      font-size: 15px;
+    }
+
+    .lead {
+      margin-top: 14px;
+      font-size: 17px;
+      color: #263530;
+    }
+
+    .card {
+      background: rgba(255, 250, 240, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(23, 34, 31, 0.08);
+    }
+
+    .stack { display: grid; gap: 14px; }
+
+    .scene-panel {
+      position: relative;
+      height: 190px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(13, 118, 110, 0.18);
+      background:
+        linear-gradient(180deg, rgba(8,79,73,0.02), rgba(8,79,73,0.5)),
+        url("assets/pingjiang-dream-hero.png") center / cover;
+      box-shadow: 0 14px 34px rgba(23, 34, 31, 0.12);
+    }
+
+    .scene-panel::before,
+    .scene-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto;
+      pointer-events: none;
+      opacity: 0.18;
+    }
+
+    .scene-water {
+      background:
+        linear-gradient(180deg, rgba(8,79,73,0.02), rgba(8,79,73,0.54)),
+        url("assets/pingjiang-dream-hero.png") center / cover;
+    }
+
+    .scene-water::before {
+      left: -26px;
+      right: -26px;
+      bottom: 58px;
+      height: 74px;
+      border: 10px solid rgba(8,79,73,0.68);
+      border-bottom: 0;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .scene-water::after {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 68px;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.25) 0 2px, transparent 2px 13px), rgba(13,118,110,0.32);
+    }
+
+    .scene-sound {
+      background:
+        linear-gradient(135deg, rgba(180,61,47,0.06), rgba(8,79,73,0.48)),
+        url("assets/scene-pingtan.png") center / cover;
+    }
+
+    .scene-sound::before {
+      width: 140px;
+      height: 140px;
+      left: 28px;
+      top: 26px;
+      border-radius: 50%;
+      border: 8px solid rgba(8,79,73,0.68);
+      box-shadow: inset 0 0 0 18px rgba(196,154,71,0.18);
+    }
+
+    .scene-sound::after {
+      right: 30px;
+      top: 42px;
+      width: 4px;
+      height: 105px;
+      background: rgba(180,61,47,0.72);
+      box-shadow: 18px 0 0 rgba(180,61,47,0.42), 36px 0 0 rgba(180,61,47,0.28);
+      border-radius: 99px;
+    }
+
+    .scene-opera {
+      background:
+        linear-gradient(180deg, rgba(180,61,47,0.08), rgba(8,79,73,0.54)),
+        url("assets/scene-kunqu.png") center / cover;
+    }
+
+    .scene-opera::before {
+      left: 50%;
+      top: 36px;
+      width: 86px;
+      height: 118px;
+      transform: translateX(-50%);
+      border-radius: 43px 43px 10px 10px;
+      background: linear-gradient(180deg, rgba(180,61,47,0.78), rgba(180,61,47,0.28));
+      box-shadow: -58px 26px 0 -24px rgba(13,118,110,0.35), 58px 26px 0 -24px rgba(13,118,110,0.35);
+    }
+
+    .scene-opera::after {
+      left: 36px;
+      right: 36px;
+      bottom: 32px;
+      height: 3px;
+      background: rgba(8,79,73,0.48);
+      box-shadow: 0 12px 0 rgba(8,79,73,0.22);
+    }
+
+    .scene-garden {
+      background:
+        linear-gradient(135deg, rgba(13,118,110,0.08), rgba(23,34,31,0.34)),
+        url("assets/scene-garden.png") center / cover;
+    }
+
+    .scene-garden::before {
+      left: 26px;
+      top: 24px;
+      width: 116px;
+      height: 136px;
+      border: 10px solid rgba(8,79,73,0.62);
+      border-radius: 58px 58px 8px 8px;
+      box-shadow: 142px 8px 0 -18px rgba(180,61,47,0.44);
+    }
+
+    .scene-garden::after {
+      right: 36px;
+      bottom: 30px;
+      width: 120px;
+      height: 42px;
+      border-radius: 50% 50% 20% 20%;
+      background: rgba(8,79,73,0.46);
+      box-shadow: -42px 18px 0 rgba(8,79,73,0.28);
+    }
+
+    .scene-embroidery {
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.06), rgba(180,61,47,0.36)),
+        url("assets/scene-embroidery.png") center / cover;
+    }
+
+    .scene-embroidery::before {
+      left: 38px;
+      right: 38px;
+      top: 52px;
+      height: 76px;
+      border-radius: 40px;
+      border: 6px dashed rgba(180,61,47,0.58);
+      transform: rotate(-5deg);
+    }
+
+    .scene-embroidery::after {
+      right: 52px;
+      top: 32px;
+      width: 4px;
+      height: 126px;
+      background: rgba(8,79,73,0.68);
+      transform: rotate(34deg);
+      border-radius: 99px;
+      box-shadow: 0 -12px 0 3px rgba(196,154,71,0.58);
+    }
+
+    .scene-label {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255,250,240,0.82);
+      color: var(--jade-dark);
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+    }
+
+    .artifact {
+      border-radius: 18px;
+      border: 1px solid rgba(196,154,71,0.28);
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.94), rgba(250,241,222,0.8)),
+        repeating-linear-gradient(135deg, rgba(196,154,71,0.08) 0 1px, transparent 1px 12px);
+      padding: 16px;
+    }
+
+    .artifact-kicker {
+      display: inline-flex;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(196,154,71,0.16);
+      color: #7d5d1d;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .artifact-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--jade-dark);
+      line-height: 1.22;
+    }
+
+    .artifact-text {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .npc {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 82px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      background: var(--jade-dark);
+      font-weight: 800;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(23,34,31,0.16);
+      border: 1px solid rgba(255,250,240,0.55);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .npc-name {
+      font-size: 13px;
+      color: var(--jade-dark);
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .npc-role {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(13,118,110,0.08);
+      color: var(--jade-dark);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .npc-line {
+      margin: 0 0 8px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--red);
+      border-radius: 0 12px 12px 0;
+      background: rgba(183, 57, 45, 0.07);
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .npc-intent {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .npc-chat {
+      padding: 14px;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.9), rgba(239,247,243,0.82));
+      border: 1px solid rgba(13,118,110,0.16);
+      box-shadow: 0 10px 24px rgba(23,34,31,0.07);
+    }
+
+    .npc-chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .npc-chat-head h3 {
+      margin: 0;
+      color: var(--jade-dark);
+      font-size: 17px;
+    }
+
+    .npc-chat-badge {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(180,61,47,0.1);
+      color: var(--cinnabar);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .npc-question-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .npc-question {
+      min-height: 42px;
+      padding: 9px 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(13,118,110,0.16);
+      color: var(--jade-dark);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .npc-answer {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(13,118,110,0.08);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .npc-answer strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--jade-dark);
+      font-size: 12px;
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .clue-board {
+      display: none;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .clue-board.active {
+      display: grid;
+    }
+
+    .clue {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.62);
+      border: 1px dashed rgba(13,118,110,0.28);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .clue strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--jade-dark);
+      font-size: 12px;
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      background: var(--jade);
+      color: #fffaf0;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(13, 118, 110, 0.22);
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn.secondary {
+      background: rgba(13, 118, 110, 0.08);
+      color: var(--jade-dark);
+      border: 1px solid rgba(13, 118, 110, 0.18);
+      box-shadow: none;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .choice {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .choice strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--jade-dark);
+    }
+
+    .choice small {
+      display: block;
+      color: var(--muted);
+      line-height: 1.48;
+      font-size: 12px;
+    }
+
+    .choice[data-correct="true"] {
+      border-color: rgba(13,118,110,0.26);
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .rune {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 6px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.56);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rune.collected {
+      color: #fffaf0;
+      border-color: rgba(13,118,110,0.35);
+      background: linear-gradient(135deg, var(--jade), var(--gold));
+    }
+
+    .rune img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.08);
+    }
+
+    .rune.collected::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12,33,31,0.02), rgba(12,33,31,0.54));
+    }
+
+    .rune-symbol {
+      display: block;
+      position: relative;
+      z-index: 1;
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+
+    .rune-name {
+      position: relative;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 800;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.26);
+    }
+
+    .rune-prize {
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .rune-prize-img {
+      width: min(74vw, 280px);
+      aspect-ratio: 1;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(180,143,66,0.58);
+      box-shadow: 0 22px 50px rgba(12,33,31,0.18);
+      background: #fffaf0;
+    }
+
+    .rune-prize-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .rune-prize .place {
+      margin-bottom: 0;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .archive-rune {
+      aspect-ratio: 1;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(180,143,66,0.55);
+      box-shadow: 0 10px 24px rgba(12,33,31,0.12);
+      background: #fffaf0;
+    }
+
+    .archive-rune img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .chapter-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .map-hint {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .map-hint div {
+      border-radius: 12px;
+      padding: 9px 8px;
+      background: rgba(13,118,110,0.07);
+      color: var(--jade-dark);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .dream-map {
+      position: relative;
+      padding: 16px;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.9), rgba(239,247,243,0.84)),
+        repeating-linear-gradient(90deg, rgba(13,118,110,0.04) 0 1px, transparent 1px 22px);
+      border: 1px solid rgba(13,118,110,0.16);
+      overflow: hidden;
+    }
+
+    .dream-map::after {
+      content: "";
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(13,118,110,0.35), transparent);
+      pointer-events: none;
+    }
+
+    .chapter-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.58);
+      border: 1px solid var(--line);
+    }
+
+    .chapter-item.current {
+      border-color: rgba(13,118,110,0.34);
+      background: linear-gradient(135deg, rgba(13,118,110,0.1), rgba(255,255,255,0.68));
+    }
+
+    .chapter-item.done {
+      border-color: rgba(196,154,71,0.34);
+      background: linear-gradient(135deg, rgba(196,154,71,0.12), rgba(255,255,255,0.66));
+    }
+
+    .chapter-item.locked {
+      opacity: 0.48;
+    }
+
+    .chapter-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .chapter-state {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 7px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(13,118,110,0.08);
+      color: var(--jade-dark);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 62px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(180,61,47,0.1);
+      color: var(--cinnabar);
+    }
+
+    .quest-panel {
+      padding: 14px;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.92), rgba(239,247,243,0.84)),
+        repeating-linear-gradient(90deg, rgba(13,118,110,0.035) 0 1px, transparent 1px 18px);
+      border: 1px solid rgba(13,118,110,0.18);
+      box-shadow: 0 10px 24px rgba(23,34,31,0.08);
+    }
+
+    .quest-panel.compact {
+      box-shadow: none;
+    }
+
+    .quest-topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .quest-kicker {
+      color: var(--cinnabar);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .quest-status {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(13,118,110,0.1);
+      color: var(--jade-dark);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .quest-title {
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 7px;
+    }
+
+    .quest-text {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .quest-next {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(13,118,110,0.22);
+      color: var(--jade-dark);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .inventory-panel {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,250,240,0.84);
+      border: 1px solid rgba(196,154,71,0.24);
+      box-shadow: 0 10px 24px rgba(23,34,31,0.07);
+    }
+
+    .inventory-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .inventory-head h3 {
+      margin: 0;
+      color: var(--jade-dark);
+      font-size: 17px;
+    }
+
+    .inventory-count {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(196,154,71,0.16);
+      color: #7d5d1d;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .inventory-gain {
+      display: inline-flex;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 0 10px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(180,61,47,0.1);
+      color: var(--cinnabar);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .inventory-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .inventory-empty {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.58);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .inventory-item {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(13,118,110,0.12);
+    }
+
+    .inventory-item.latest {
+      border-color: rgba(196,154,71,0.42);
+      background: linear-gradient(135deg, rgba(196,154,71,0.16), rgba(255,255,255,0.72));
+    }
+
+    .inventory-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      background: linear-gradient(135deg, var(--jade), var(--gold));
+      font-weight: 900;
+    }
+
+    .inventory-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .inventory-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .impact-panel {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,250,240,0.86);
+      border: 1px solid rgba(180,61,47,0.18);
+      box-shadow: 0 10px 24px rgba(23,34,31,0.07);
+    }
+
+    .impact-panel h3 {
+      margin: 0 0 10px;
+      color: var(--jade-dark);
+      font-size: 17px;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .impact-chip {
+      padding: 9px 8px;
+      border-radius: 12px;
+      background: rgba(13,118,110,0.08);
+      color: var(--jade-dark);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .impact-chip.warning {
+      background: rgba(180,61,47,0.1);
+      color: var(--cinnabar);
+    }
+
+    .impact-text {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .choice-log {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,250,240,0.84);
+      border: 1px solid rgba(13,118,110,0.16);
+      box-shadow: 0 10px 24px rgba(23,34,31,0.07);
+    }
+
+    .choice-log h3 {
+      margin: 0 0 10px;
+      color: var(--jade-dark);
+      font-size: 17px;
+    }
+
+    .choice-log-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .choice-log-empty,
+    .choice-log-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(13,118,110,0.12);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .choice-log-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .place {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(53,92,125,0.1);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 86px;
+      background: rgba(23, 34, 31, 0.92);
+      color: #fffaf0;
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+    }
+
+    .toast.show {
+      display: block;
+      animation: toast 220ms ease both;
+    }
+
+    @keyframes toast {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+      padding: 12px 14px 16px;
+      background: rgba(255, 250, 240, 0.9);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    footer .btn {
+      padding-left: 8px;
+      padding-right: 8px;
+      font-size: 13px;
+    }
+
+    .test-panel {
+      display: grid;
+      gap: 12px;
+    }
+
+    .test-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid var(--line);
+    }
+
+    .test-card h3 {
+      margin-bottom: 8px;
+      color: var(--jade-dark);
+      font-size: 15px;
+    }
+
+    .test-card p,
+    .test-card li {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.62;
+    }
+
+    .test-card ol,
+    .test-card ul {
+      display: grid;
+      gap: 6px;
+      padding-left: 18px;
+    }
+
+    .test-label {
+      display: inline-flex;
+      width: fit-content;
+      margin-bottom: 10px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(180,61,47,0.09);
+      color: var(--cinnabar);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pitch-hero {
+      padding: 18px;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.92), rgba(239,247,243,0.82)),
+        radial-gradient(circle at 86% 8%, rgba(180,61,47,0.14), transparent 34%);
+      border: 1px solid rgba(13,118,110,0.16);
+    }
+
+    .pitch-hero h2 {
+      margin-bottom: 10px;
+      line-height: 1.18;
+    }
+
+    .pitch-line {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(180,61,47,0.08);
+      color: var(--cinnabar);
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.65;
+    }
+
+    .pitch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pitch-card {
+      min-height: 118px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid var(--line);
+    }
+
+    .pitch-card h3 {
+      margin-bottom: 8px;
+      color: var(--jade-dark);
+      font-size: 14px;
+    }
+
+    .pitch-card p,
+    .pitch-card li {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.62;
+    }
+
+    .pitch-card ul {
+      display: grid;
+      gap: 5px;
+      padding-left: 16px;
+    }
+
+    .script-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(13,118,110,0.08);
+      border: 1px solid rgba(13,118,110,0.15);
+      color: var(--jade-dark);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.72;
+    }
+
+    .script-box.long {
+      display: grid;
+      gap: 10px;
+      background: rgba(255,250,240,0.78);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .script-box.long p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.72;
+    }
+
+    .qa-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .qa-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid var(--line);
+    }
+
+    .qa-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--cinnabar);
+      font-size: 13px;
+    }
+
+    .qa-item span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.62;
+    }
+
+    .route {
+      display: grid;
+      gap: 10px;
+      counter-reset: route;
+    }
+
+    .route-step {
+      position: relative;
+      padding: 13px 13px 13px 46px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.58);
+    }
+
+    .route-step::before {
+      counter-increment: route;
+      content: counter(route);
+      position: absolute;
+      left: 13px;
+      top: 14px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--jade);
+      color: #fffaf0;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .route-step strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .route-step span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .route-brief {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .route-metric {
+      min-height: 70px;
+      padding: 11px 10px;
+      border-radius: 14px;
+      background: rgba(255,250,240,0.78);
+      border: 1px solid rgba(13,118,110,0.14);
+    }
+
+    .route-metric strong {
+      display: block;
+      color: var(--jade-dark);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .route-metric span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .route-step em {
+      display: inline-flex;
+      margin-top: 8px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(180,61,47,0.09);
+      color: var(--cinnabar);
+      font-size: 11px;
+      font-style: normal;
+      font-weight: 800;
+    }
+
+    .route-trigger-panel {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(13,118,110,0.16);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255,250,240,0.86), rgba(238,247,242,0.78));
+    }
+
+    .route-trigger-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .route-trigger-head h3 {
+      font-size: 18px;
+      color: var(--jade-dark);
+      margin: 0;
+    }
+
+    .route-trigger-head span {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(180,61,47,0.1);
+      color: var(--cinnabar);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .route-trigger-panel p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.62;
+      margin: 0;
+    }
+
+    .route-trigger-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .route-trigger-card {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 11px;
+      align-items: center;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.64);
+    }
+
+    .fake-qr {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--jade-dark);
+      font-weight: 900;
+      background:
+        linear-gradient(90deg, rgba(13,118,110,0.18) 50%, transparent 50%) 0 0 / 12px 12px,
+        linear-gradient(rgba(13,118,110,0.18) 50%, transparent 50%) 0 0 / 12px 12px,
+        #fffaf0;
+      border: 1px solid rgba(13,118,110,0.24);
+      box-shadow: inset 0 0 0 5px rgba(255,255,255,0.7);
+    }
+
+    .route-trigger-card strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .route-trigger-card span,
+    .route-trigger-card em {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .route-trigger-card em {
+      margin: 3px 0 8px;
+      font-style: normal;
+      color: var(--cinnabar);
+      font-weight: 800;
+    }
+
+    .mini-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 10px;
+      background: var(--jade);
+      color: #fffaf0;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .route-rules {
+      display: grid;
+      gap: 8px;
+    }
+
+    .rule {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.58);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .rule strong {
+      color: var(--jade-dark);
+      font-size: 12px;
+    }
+
+    .dream-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.92), rgba(236,244,240,0.92)),
+        radial-gradient(circle at 78% 8%, rgba(196,154,71,0.24), transparent 32%);
+      border: 1px solid rgba(196,154,71,0.35);
+      box-shadow: 0 16px 36px rgba(23, 34, 31, 0.12);
+      overflow: hidden;
+    }
+
+    .dream-card::after {
+      content: "姑苏梦笺";
+      position: absolute;
+      right: -24px;
+      bottom: 24px;
+      transform: rotate(-90deg);
+      color: rgba(180,61,47,0.12);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .result-title {
+      font-size: 32px;
+      margin: 0 0 6px;
+      line-height: 1.1;
+    }
+
+    .result-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .seal {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--cinnabar);
+      color: #fffaf0;
+      font-weight: 900;
+      box-shadow: 0 14px 24px rgba(180,61,47,0.18);
+    }
+
+    .result-note {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(13,118,110,0.14);
+      color: var(--jade-dark);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.65;
+    }
+
+    .quote {
+      margin-top: 16px;
+      padding: 14px;
+      border-left: 4px solid var(--cinnabar);
+      background: rgba(180,61,47,0.06);
+      border-radius: 12px;
+      font-weight: 800;
+      color: var(--cinnabar);
+      line-height: 1.58;
+    }
+
+    .dream-slip {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255,250,240,0.86), rgba(238,247,242,0.74));
+      border: 1px solid rgba(196,154,71,0.28);
+    }
+
+    .dream-slip-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .dream-slip-head strong {
+      color: var(--jade-dark);
+      font-size: 15px;
+    }
+
+    .dream-slip-head span {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(196,154,71,0.16);
+      color: #7a5a1e;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .dream-slip-text {
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.72;
+      white-space: pre-line;
+    }
+
+    .copy-btn {
+      width: 100%;
+      border: 1px solid rgba(13,118,110,0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(13,118,110,0.08);
+      color: var(--jade-dark);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .meta span {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(13,118,110,0.08);
+      color: var(--jade-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .summary-item {
+      min-height: 74px;
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(13,118,110,0.07);
+      border: 1px solid rgba(13,118,110,0.12);
+    }
+
+    .summary-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .summary-item strong {
+      display: block;
+      color: var(--jade-dark);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .route-reco {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .route-reco div {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.58);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .route-reco strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-height: 760px) {
+      .phone { min-height: 0; height: calc(100vh - 24px); }
+      .hero-art { height: 210px; }
+      h1 { font-size: 34px; }
+      main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="app">
+      <header>
+        <div class="header-nav">
+          <button class="back-btn" id="backButton" data-action="back" type="button">← 返回上一级</button>
+        </div>
+        <div class="topline">
+          <div class="brand">
+            <div class="seal">梦</div>
+            <div>
+              <div class="brand-title">姑苏梦寻</div>
+              <div class="brand-sub">AI NPC 驱动的苏州城市剧本解谜游戏</div>
+            </div>
+          </div>
+          <div class="status-pill" id="identityPill">未入梦</div>
+        </div>
+        <div class="progress">
+          <div class="progress-row">
+            <span>梦谱完整度</span>
+            <strong id="integrityText">100%</strong>
+          </div>
+          <div class="bar"><div class="bar-fill" id="integrityBar"></div></div>
+        </div>
+      </header>
+
+      <main>
+        <section class="screen active" id="homeScreen">
+          <div class="hero">
+            <div class="hero-art" aria-hidden="true">
+              <div class="moon"></div>
+              <div class="window"></div>
+              <div class="bridge"></div>
+              <div class="water"></div>
+            </div>
+            <div>
+              <div class="project-kicker">苏州文旅场景 AI 游戏化体验 Demo</div>
+              <h1>姑苏梦寻</h1>
+              <p class="lead">进入姑苏旧梦，和 AI NPC 对话，完成五个文化谜题，收集水、声、曲、园、绣五枚梦纹，生成你的专属姑苏梦笺。</p>
+              <div class="hero-brief">线上是可玩的 H5 解谜 Demo，线下可延展为 90-120 分钟城市剧本游路线。</div>
+              <div class="mode-strip">
+                <div class="mode"><strong>AI NPC 共创</strong><span>角色委托</span></div>
+                <div class="mode"><strong>五类文化 IP</strong><span>水声曲园绣</span></div>
+                <div class="mode"><strong>线上线下联动</strong><span>城市剧本游</span></div>
+              </div>
+              <div class="demo-brief">
+                <div class="demo-point"><strong>30 秒看点</strong>直接进入线索谜题，证明它可玩。</div>
+                <div class="demo-point"><strong>AI 看点</strong>NPC 给委托、线索和反馈。</div>
+                <div class="demo-point"><strong>落地看点</strong>点位可替换为线下扫码触发。</div>
+              </div>
+            </div>
+            <div class="stack">
+              <button class="btn" data-action="intro">开始入梦</button>
+              <button class="btn secondary" data-action="demo">30 秒体验 Demo</button>
+              <button class="btn secondary" data-action="route">预览线下剧本路线</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="introScreen">
+          <div class="stack">
+            <div class="card npc">
+              <div class="avatar">书</div>
+              <div>
+                <div class="npc-name">AI NPC · 说书人</div>
+                <p>今晚，平江河的倒影少了一截。游人仍在拍照，茶馆仍有笑声，可《姑苏梦谱》缺了一页。入梦人，你来得正好。</p>
+              </div>
+            </div>
+            <div class="card">
+              <h2>五枚梦纹</h2>
+              <p>梦谱里藏着五枚梦纹：水、声、曲、园、绣。找回它们，姑苏旧梦才不会只剩下一张好看的照片。</p>
+            </div>
+            <div class="choice-grid">
+              <button class="btn" data-action="identity">我愿入梦</button>
+              <button class="btn secondary" data-action="explain">梦谱是什么？</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="identityScreen">
+          <div class="stack">
+            <div>
+              <h2>选择你的入梦方式</h2>
+              <p>它不是职业，而是你看见苏州的方式。这个选择会影响最终的姑苏梦笺。</p>
+            </div>
+            <div class="choice-grid" id="identityChoices"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="mapScreen">
+          <div class="stack">
+            <div class="dream-map">
+              <h2>姑苏梦谱</h2>
+              <p id="mapDesc">五枚梦纹尚未归位。第一章正在平江水巷等你。</p>
+              <div class="map-grid" id="runeGrid"></div>
+              <div class="map-hint">
+                <div>点位触发</div>
+                <div>线索选择</div>
+                <div>结局分化</div>
+              </div>
+            </div>
+            <div class="quest-panel" id="mapQuestPanel"></div>
+            <div class="inventory-panel" id="mapInventoryPanel"></div>
+            <div class="choice-log" id="mapChoiceLogPanel"></div>
+            <div class="chapter-list" id="chapterList"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="placeScreen">
+          <div class="stack">
+            <div class="card">
+              <span class="place" id="placeChapter">第一章</span>
+              <h2 id="placeTitle">你已抵达</h2>
+              <p id="placeText">线下体验时，请在此点位附近停留 3-5 分钟，观察周围，再开启任务。</p>
+            </div>
+            <div class="quest-panel compact" id="placeQuestPanel"></div>
+            <button class="btn" data-action="arrive">我已到达</button>
+            <button class="btn secondary" data-action="preview">线上预览模式</button>
+          </div>
+        </section>
+
+        <section class="screen" id="chapterScreen">
+          <div class="stack">
+            <div class="scene-panel" id="chapterScene">
+              <div class="scene-label" id="sceneLabel">点位场景</div>
+            </div>
+            <div class="quest-panel compact" id="chapterQuestPanel"></div>
+            <div class="card npc">
+              <div class="avatar" id="chapterAvatar">书</div>
+              <div>
+                <div class="npc-name" id="chapterNpc">AI NPC</div>
+                <div class="npc-role" id="chapterNpcRole"></div>
+                <p class="npc-line" id="chapterNpcLine"></p>
+                <p id="chapterStory"></p>
+                <p class="npc-intent" id="chapterNpcIntent"></p>
+              </div>
+            </div>
+            <div class="npc-chat">
+              <div class="npc-chat-head">
+                <h3>追问 AI NPC</h3>
+                <span class="npc-chat-badge">模拟 AI</span>
+              </div>
+              <div class="npc-question-grid">
+                <button class="npc-question" data-npc-ask="hint">给我提示</button>
+                <button class="npc-question" data-npc-ask="culture">文化解释</button>
+                <button class="npc-question" data-npc-ask="risk">选错会怎样</button>
+              </div>
+              <div class="npc-answer" id="npcAnswer">
+                <strong>AI NPC · 待追问</strong>
+                你可以先问我一个问题。当前版本为前端模拟，后续可接入真实大模型，让 NPC 根据玩家进度、线索和选择动态回应。
+              </div>
+            </div>
+            <div class="artifact">
+              <span class="artifact-kicker" id="chapterPlace"></span>
+              <div class="artifact-title" id="chapterTitle"></div>
+              <p class="artifact-text" id="chapterTask"></p>
+              <div class="clue-board" id="chapterClues"></div>
+            </div>
+            <div class="choice-grid" id="chapterChoices"></div>
+          </div>
+        </section>
+
+        <section class="screen" id="feedbackScreen">
+          <div class="stack">
+            <div class="card rune-prize">
+              <span class="place" id="feedbackRune"></span>
+              <div class="rune-prize-img">
+                <img id="feedbackRuneImage" src="" alt="">
+              </div>
+              <h2 id="feedbackTitle"></h2>
+              <p id="feedbackText"></p>
+            </div>
+            <div class="impact-panel" id="feedbackImpactPanel"></div>
+            <div class="inventory-panel" id="feedbackInventoryPanel"></div>
+            <button class="btn" data-action="continue">回到梦谱</button>
+          </div>
+        </section>
+
+        <section class="screen" id="resultScreen">
+          <div class="stack">
+            <div class="dream-card">
+              <div class="meta" id="resultMeta"></div>
+              <div class="result-title-row">
+                <h2 class="result-title" id="resultTitle"></h2>
+                <div class="seal" id="resultSeal">梦</div>
+              </div>
+              <p id="resultText"></p>
+              <div class="quote" id="resultQuote"></div>
+              <div class="dream-slip">
+                <div class="dream-slip-head">
+                  <strong>你的专属姑苏梦笺</strong>
+                  <span>AI 生成模拟</span>
+                </div>
+                <div class="dream-slip-text" id="dreamSlipText"></div>
+                <button class="copy-btn" data-action="copyDreamSlip" type="button">复制梦笺文案</button>
+              </div>
+              <div class="summary-grid" id="resultSummary"></div>
+              <div class="result-note" id="resultNote"></div>
+            </div>
+            <div class="choice-log" id="resultChoiceLogPanel"></div>
+            <div class="card npc">
+              <div class="avatar">
+                <img src="assets/npc-archivist.png" alt="守卷人">
+              </div>
+              <div>
+                <div class="npc-name">AI NPC · 守卷人</div>
+                <p>五枚梦纹已经归档。下一步，不是把故事结束，而是把你的选择变成一条可在线下重走的姑苏路线。</p>
+              </div>
+            </div>
+            <div class="card">
+              <h3>姑苏梦谱归档</h3>
+              <div class="archive-grid" id="resultRunes"></div>
+            </div>
+            <div class="inventory-panel" id="resultInventoryPanel"></div>
+            <div class="card">
+              <h3>推荐线下重走路线</h3>
+              <div class="route-reco" id="resultRoute"></div>
+            </div>
+            <button class="btn" data-action="route">查看我的线下路线</button>
+            <button class="btn secondary" data-action="restart">再入一梦</button>
+          </div>
+        </section>
+
+        <section class="screen" id="routeScreen">
+          <div class="stack">
+            <div>
+              <h2>线下 90-120 分钟城市剧本游</h2>
+              <p>第一版选择平江路及周边可步行串联点位，不强制入馆、不依赖购票。每站用扫码或定位触发 AI NPC，完成一个轻任务，最终生成个人梦笺。</p>
+            </div>
+            <div class="route-brief">
+              <div class="route-metric"><strong>约 2.2km</strong><span>控制在古城步行友好范围内</span></div>
+              <div class="route-metric"><strong>5 站任务</strong><span>每站 8-18 分钟，可快可慢</span></div>
+              <div class="route-metric"><strong>低门槛</strong><span>公共空间优先，减少运营阻力</span></div>
+            </div>
+            <div class="route">
+              <div class="route-step"><strong>平江路水巷</strong><span>10-15 分钟 · 扫码接收说书人委托，观察桥、水、灯，获得水纹</span><em>触发：水巷口二维码 / 定位围栏</em></div>
+              <div class="route-step"><strong>评弹书场意象点</strong><span>12-18 分钟 · 根据现场声音与 AI 线索补全唱词，获得声纹</span><em>触发：音频线索 + 选择题</em></div>
+              <div class="route-step"><strong>昆曲戏台意象点</strong><span>15-20 分钟 · 与梦中人对话，判断她为何不愿醒来，获得曲纹</span><em>触发：NPC 对话 + 情绪选择</em></div>
+              <div class="route-step"><strong>园林外圈 / 漏窗点位</strong><span>20-25 分钟 · 识别“最不像苏州园林”的异常景，获得园纹</span><em>触发：现场观察 + 视觉谜题</em></div>
+              <div class="route-step"><strong>苏绣 / 苏博片区</strong><span>20-30 分钟 · 选择最后一针，把个人故事织入梦谱，获得绣纹</span><em>触发：生成式梦笺 + 分享图</em></div>
+            </div>
+            <div class="route-trigger-panel">
+              <div class="route-trigger-head">
+                <h3>线下扫码触发模拟</h3>
+                <span>Demo 可点</span>
+              </div>
+              <p>真实落地时，每个点位可放置二维码或使用定位围栏触发任务。当前版本先用 H5 模拟扫码，让评委能直接理解“线下到点后如何进入游戏”。</p>
+              <div class="route-trigger-list">
+                <div class="route-trigger-card">
+                  <div class="fake-qr">水</div>
+                  <div>
+                    <strong>平江路水巷</strong>
+                    <span>现场动作：观察桥影、水纹与灯影。</span>
+                    <em>模拟码：PJ-WATER-01</em>
+                    <button class="mini-btn" data-route-trigger="0">模拟扫码进入任务</button>
+                  </div>
+                </div>
+                <div class="route-trigger-card">
+                  <div class="fake-qr">声</div>
+                  <div>
+                    <strong>评弹书场意象点</strong>
+                    <span>现场动作：听一段评弹声线，补全缺失唱词。</span>
+                    <em>模拟码：PT-SOUND-02</em>
+                    <button class="mini-btn" data-route-trigger="1">模拟扫码进入任务</button>
+                  </div>
+                </div>
+                <div class="route-trigger-card">
+                  <div class="fake-qr">曲</div>
+                  <div>
+                    <strong>昆曲戏台意象点</strong>
+                    <span>现场动作：读懂梦中人的停顿与执念。</span>
+                    <em>模拟码：KQ-OPERA-03</em>
+                    <button class="mini-btn" data-route-trigger="2">模拟扫码进入任务</button>
+                  </div>
+                </div>
+                <div class="route-trigger-card">
+                  <div class="fake-qr">园</div>
+                  <div>
+                    <strong>园林外圈 / 漏窗点位</strong>
+                    <span>现场动作：通过漏窗视角寻找异常景。</span>
+                    <em>模拟码：YL-GARDEN-04</em>
+                    <button class="mini-btn" data-route-trigger="3">模拟扫码进入任务</button>
+                  </div>
+                </div>
+                <div class="route-trigger-card">
+                  <div class="fake-qr">绣</div>
+                  <div>
+                    <strong>苏绣 / 苏博片区</strong>
+                    <span>现场动作：选择最后一针，生成个人梦笺。</span>
+                    <em>模拟码：SX-EMBROIDERY-05</em>
+                    <button class="mini-btn" data-route-trigger="4">模拟扫码进入任务</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>执行边界</h3>
+              <div class="route-rules">
+                <div class="rule"><strong>产品边界</strong><span>Demo 先验证 H5 任务链，真实落地再接入地图、二维码、商户核销与数据后台。</span></div>
+                <div class="rule"><strong>游戏边界</strong><span>任务以轻解谜和角色选择为主，不做重 RPG 战斗，避免游客在街区长时间停滞。</span></div>
+                <div class="rule"><strong>文旅边界</strong><span>点位优先选公共街区和场馆外圈，尊重客流、安全、噪音和文物保护限制。</span></div>
+              </div>
+            </div>
+            <button class="btn" data-action="map">返回梦谱</button>
+          </div>
+        </section>
+
+        <section class="screen" id="testScreen">
+          <div class="stack">
+            <div>
+              <div class="test-label">第 6 步 · 测试清单 / 版本说明</div>
+              <h2>本版测试路径</h2>
+              <p>每次打开最新版，先看这里。它告诉你我改了什么、你该点哪里、应该看到什么，以及这个版本解决了什么问题。</p>
+            </div>
+            <div class="test-panel">
+              <div class="test-card">
+                <h3>本版新增</h3>
+                <ul>
+                  <li>首页新增 30 秒体验 Demo，直接跳到最能展示玩法的线索谜题。</li>
+                  <li>线下路线页升级为 90-120 分钟城市剧本游执行方案。</li>
+                  <li>底部新增“测试”入口，后续每版都会把验收路径写在这里。</li>
+                  <li>第 4.1 步新增当前任务面板、章节状态和下一步提示，让 Demo 更像任务制游戏。</li>
+                  <li>第 4.2 步新增线索背包，完成章节后会获得倒影碎片、残缺唱词、梦中花笺等文化道具。</li>
+                  <li>第 4.3 步新增选择记录与后果反馈，玩家能看到每次选择影响了哪种梦笺倾向和完整度。</li>
+                  <li>第 4.4 步新增 AI NPC 追问模拟，玩家可向 NPC 询问提示、文化解释和选错风险。</li>
+                  <li>第 4.5 步新增线下扫码触发模拟，路线页 5 个点位都可以一键进入对应任务。</li>
+                  <li>第 4.6 步新增“返回上一级”，支持按浏览路径从任务、点位、路线逐级返回。</li>
+                  <li>第 4.7 步强化结局页，新增专属姑苏梦笺生成区和复制文案按钮。</li>
+                </ul>
+              </div>
+              <div class="test-card">
+                <h3>测试 1：首页入口</h3>
+                <ol>
+                  <li>点底部“首页”。</li>
+                  <li>确认能看到“开始入梦”“30 秒体验 Demo”“预览线下剧本路线”。</li>
+                  <li>这一项验证：Demo 不再只是流程图，而是有评委速览入口。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 2：30 秒体验 Demo</h3>
+                <ol>
+                  <li>点“30 秒体验 Demo”。</li>
+                  <li>应该进入“断句说书”，看到 AI NPC 说书人、3 条线索、3 个选项。</li>
+                  <li>这一项验证：核心玩法是 AI NPC 委托 + 线索推理 + 选择反馈。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 3：线下路线页</h3>
+                <ol>
+                  <li>回首页，点“预览线下剧本路线”。</li>
+                  <li>应该看到“约 2.2km”“5 站任务”“低门槛”，以及 5 个点位触发方式。</li>
+                  <li>这一项验证：它具备线下城市剧本游落地逻辑，不只是线上 H5。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 4：参赛页</h3>
+                <ol>
+                  <li>点底部“参赛”。</li>
+                  <li>应该看到项目一句话、赛道匹配、创新点、AI 技术点、文旅价值、落地路径、30 秒讲稿、3 分钟讲稿和评委追问。</li>
+                  <li>这一项验证：Demo 已经具备可提交、可讲解的项目表达框架。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 5：任务面板与章节状态</h3>
+                <ol>
+                  <li>点底部“梦谱”。</li>
+                  <li>应该在梦纹下方看到“当前任务”面板，显示章节、状态、任务动作和目标梦纹。</li>
+                  <li>章节列表里应该出现“进行中 / 未解锁 / 已完成”等状态。</li>
+                  <li>进入任意章节前的点位页、章节页，也应该看到同一套任务提示。</li>
+                  <li>这一项验证：玩家知道自己正在执行什么任务，而不是只是在翻页面。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 6：线索背包</h3>
+                <ol>
+                  <li>点底部“梦谱”。</li>
+                  <li>应该看到“线索背包”面板，初始显示 0/5 和空背包说明。</li>
+                  <li>完成任意章节后，反馈页应该出现“新线索入袋”，并标记“新获得”。</li>
+                  <li>回到“梦谱”后，背包数量应该增加，并显示对应线索道具和文化动作。</li>
+                  <li>这一项验证：文化内容不只是阅读材料，而是被玩家收集、回看和带到结局里的游戏道具。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 7：选择记录与后果反馈</h3>
+                <ol>
+                  <li>进入“断句说书”或“园中第五景”，故意选一个错误选项。</li>
+                  <li>反馈页应该出现“本次选择影响”，显示选项、倾向和完整度变化。</li>
+                  <li>回到“梦谱”，应该看到“选择记录”面板，记录你刚才选了什么。</li>
+                  <li>完成全流程到结局页，应该看到“关键选择归档”和关键选择数量。</li>
+                  <li>这一项验证：系统会记住玩家选择，并把选择变成结局依据，而不是点完就忘。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 8：AI NPC 追问模拟</h3>
+                <ol>
+                  <li>进入任意章节页。</li>
+                  <li>在 NPC 卡片下方找到“追问 AI NPC”。</li>
+                  <li>分别点击“给我提示”“文化解释”“选错会怎样”。</li>
+                  <li>应该看到 NPC 根据当前章节给出不同回应，而不是所有章节同一段话。</li>
+                  <li>这一项验证：AI NPC 开始承担提示、解释和风险反馈功能。当前为前端模拟，后续可接真实大模型。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 9：线下触发模拟</h3>
+                <ol>
+                  <li>点底部“首页”，再点“预览线下剧本路线”。</li>
+                  <li>在路线页找到“线下扫码触发模拟”。</li>
+                  <li>任选一个点位，点击“模拟扫码进入任务”。</li>
+                  <li>应该进入对应点位页，看到“你已抵达：某个点位”和当前任务面板。</li>
+                  <li>再点“执行任务”，应该进入该点位对应章节，而不是只能从第一章顺序玩。</li>
+                  <li>这一项验证：线下点位不是装饰文案，已经具备扫码/定位触发任务的产品逻辑雏形。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 10：返回上一级</h3>
+                <ol>
+                  <li>从首页进入“预览线下剧本路线”。</li>
+                  <li>点击任意“模拟扫码进入任务”，进入点位页。</li>
+                  <li>点“执行任务”进入章节页。</li>
+                  <li>点击顶部“返回上一级”，应该回到点位页。</li>
+                  <li>再次点击顶部“返回上一级”，应该回到线下路线页。</li>
+                  <li>这一项验证：玩家现在可以按实际访问路径逐级后退，而不是只能依赖底部四个全局入口。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>测试 11：专属梦笺生成</h3>
+                <ol>
+                  <li>从首页开始，完整完成五章任务，或用线下触发模拟快速进入各章节。</li>
+                  <li>到结局页后，查看“你的专属姑苏梦笺”。</li>
+                  <li>梦笺里应该包含入梦身份、梦谱完整度、已收集线索、最后关键选择和推荐线下路线。</li>
+                  <li>点击“复制梦笺文案”，应该出现复制成功提示；如果浏览器限制权限，则会提示手动复制。</li>
+                  <li>这一项验证：结局不只是称号结算，而是生成了一个玩家可以带走、分享、用于路演讲解的结果物。</li>
+                </ol>
+              </div>
+              <div class="test-card">
+                <h3>当前不足</h3>
+                <p>现在仍是前端 Demo。AI NPC 追问、扫码触发、线下定位和梦笺生成均为模拟交互，没有接入真实大模型、二维码后台、地图定位和用户账号。它的任务是证明方向与体验链路成立，不是冒充完整产品。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="pitchScreen">
+          <div class="stack">
+            <div class="pitch-hero">
+              <div class="test-label">第 7 步 · 参赛材料与路演表达</div>
+              <h2>姑苏梦寻</h2>
+              <div class="pitch-line">一款以 AI NPC 驱动的苏州城市剧本解谜游戏，让游客在 90-120 分钟步行路线中收集“水、声、曲、园、绣”五枚文化梦纹，生成专属姑苏梦笺。</div>
+            </div>
+            <div class="pitch-grid">
+              <div class="pitch-card">
+                <h3>赛道匹配</h3>
+                <p>对应 AI 游戏制作与 AI 文化 IP 类：用 AI 技术把评弹、昆曲、园林、苏绣等苏州文化要素转化为可玩的城市任务。</p>
+              </div>
+              <div class="pitch-card">
+                <h3>创新点</h3>
+                <ul>
+                  <li>AI NPC 不是导游，而是任务委托人。</li>
+                  <li>线上 H5 可玩，线下可扫码触发。</li>
+                  <li>结局根据玩家选择生成个性梦笺。</li>
+                </ul>
+              </div>
+              <div class="pitch-card">
+                <h3>AI 技术点</h3>
+                <ul>
+                  <li>NPC 对话与线索提示生成。</li>
+                  <li>玩家选择理解与结局分化。</li>
+                  <li>梦笺文本与分享图生成。</li>
+                </ul>
+              </div>
+              <div class="pitch-card">
+                <h3>文旅价值</h3>
+                <p>把“看景点”变成“解任务、听故事、做选择”，提高游客停留时间与文化记忆点，也为非遗和场馆周边创造新的体验入口。</p>
+              </div>
+              <div class="pitch-card">
+                <h3>落地路径</h3>
+                <ul>
+                  <li>第一版：H5 Demo 参赛验证。</li>
+                  <li>MVP：二维码点位 + AI NPC + 梦笺生成。</li>
+                  <li>产品化：多路线、后台配置、商户联动。</li>
+                </ul>
+              </div>
+              <div class="pitch-card">
+                <h3>商业化可能</h3>
+                <ul>
+                  <li>文旅活动定制。</li>
+                  <li>城市路线票/联名任务包。</li>
+                  <li>文创兑换、场馆导流、品牌共创。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="card">
+              <h3>30 秒讲稿</h3>
+              <div class="script-box">《姑苏梦寻》不是把苏州文化做成图文导览，而是做成一场可玩的 AI 城市剧本游。游客进入 H5 后，会和 AI NPC 对话，在平江水巷、评弹、昆曲、园林、苏绣等场景中完成轻解谜任务，收集五枚梦纹，最终生成自己的姑苏梦笺。线上 Demo 能快速验证玩法，线下可扩展为 90-120 分钟扫码触发路线，兼具文化传播、游客停留和文旅活动运营价值。</div>
+            </div>
+            <div class="card">
+              <h3>3 分钟讲稿</h3>
+              <div class="script-box long">
+                <p>大家好，我们的项目叫《姑苏梦寻》，定位是一款 AI NPC 驱动的苏州城市剧本解谜游戏。它希望解决一个很具体的问题：很多游客来到苏州，会拍照、打卡、排队，但对评弹、昆曲、园林、苏绣这些文化符号的记忆很浅。我们不想再做一个图文导览，而是把文化内容变成一场可以走、可以问、可以选择、可以生成结果的城市任务。</p>
+                <p>玩家进入 H5 后，会成为“入梦人”，与 AI NPC 对话，在平江水巷、评弹书场意象点、昆曲戏台意象点、园林外圈、苏绣/苏博片区完成五个轻解谜任务，收集水、声、曲、园、绣五枚梦纹。每个任务都对应一个文化 IP 要素：水巷对应城市空间，评弹对应声音记忆，昆曲对应戏曲梦境，园林对应空间美学，苏绣对应非遗工艺。最终系统会根据玩家选择生成一张个性化“姑苏梦笺”。</p>
+                <p>AI 的价值主要体现在三层：第一，AI NPC 可以承担角色委托、线索提示和反馈，不只是播报信息；第二，系统可以理解玩家的选择倾向，形成不同结局；第三，后续可以生成个人梦笺、分享图和二创文本，让游客把自己的体验带走。线下落地时，H5 可以通过二维码或定位围栏触发点位任务，路线控制在 90-120 分钟、约 2.2 公里，优先选择公共街区和场馆外圈，降低运营和安全风险。</p>
+                <p>所以《姑苏梦寻》的核心不是“用 AI 做一个漂亮页面”，而是用 AI 把苏州文化转化为可玩的城市体验。线上 Demo 验证玩法，线下路线验证文旅落地，未来可以扩展成多路线、多城市、可配置的 AI 文旅剧本游平台。</p>
+              </div>
+            </div>
+            <div class="card">
+              <h3>评委可能追问</h3>
+              <div class="qa-list">
+                <div class="qa-item"><strong>Q1：这和普通导览有什么区别？</strong><span>普通导览是“告诉游客信息”，本项目是“让游客完成任务”。NPC 会提出委托，玩家需要观察现场、判断线索、做出选择，最终生成个人结果。</span></div>
+                <div class="qa-item"><strong>Q2：AI 在里面是不是噱头？</strong><span>当前 H5 是验证版，先模拟 AI NPC 体验链路。MVP 阶段会接入真实大模型，用于 NPC 对话、动态提示、选择理解和梦笺生成。</span></div>
+                <div class="qa-item"><strong>Q3：线下落地会不会太重？</strong><span>第一版刻意控制为 90-120 分钟、公共街区优先、不强制入馆。触发方式可以从二维码开始，不必一上来做复杂硬件或高精度定位。</span></div>
+                <div class="qa-item"><strong>Q4：商业化怎么做？</strong><span>短期可以服务文旅活动和展会引流，中期可做城市路线票、联名任务包、文创兑换，长期可沉淀为多城市 AI 文旅剧本游配置平台。</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <button class="btn ghost" data-action="home">首页</button>
+        <button class="btn ghost" data-action="map">梦谱</button>
+        <button class="btn ghost" data-action="route">路线</button>
+        <button class="btn ghost" data-action="dreamSlip">梦笺</button>
+      </footer>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const identities = [
+      { id: "guard", name: "听梦人", text: "你相信旧曲里藏着答案。", tendency: "guard" },
+      { id: "awaken", name: "寻梦人", text: "你想知道梦为何不能醒来。", tendency: "awaken" },
+      { id: "weave", name: "织梦人", text: "你愿把自己的故事也写进梦谱。", tendency: "weave" }
+    ];
+
+    const runes = [
+      { id: "water", name: "水纹", symbol: "水", image: "assets/rune-water.png" },
+      { id: "sound", name: "声纹", symbol: "声", image: "assets/rune-sound.png" },
+      { id: "opera", name: "曲纹", symbol: "曲", image: "assets/rune-opera.png" },
+      { id: "garden", name: "园纹", symbol: "园", image: "assets/rune-garden.png" },
+      { id: "embroidery", name: "绣纹", symbol: "绣", image: "assets/rune-embroidery.png" }
+    ];
+
+    const inventoryItems = [
+      {
+        id: "reflection-shard",
+        chapterId: "water",
+        rune: "water",
+        icon: "水",
+        name: "倒影碎片",
+        description: "平江水面缺失的一段影子，提醒你先学会观察这座城。",
+        meaning: "文化动作：看倒影。"
+      },
+      {
+        id: "broken-lyric",
+        chapterId: "sound",
+        rune: "sound",
+        icon: "声",
+        name: "残缺唱词",
+        description: "一段缺了收尾的评弹唱词，等待后来的人接着说下去。",
+        meaning: "文化动作：补唱词。"
+      },
+      {
+        id: "dream-flower-note",
+        chapterId: "opera",
+        rune: "opera",
+        icon: "曲",
+        name: "梦中花笺",
+        description: "梦中人留下的花笺，写着她害怕被遗忘的执念。",
+        meaning: "文化动作：辨执念。"
+      },
+      {
+        id: "fifth-scene-map",
+        chapterId: "garden",
+        rune: "garden",
+        icon: "园",
+        name: "第五景图",
+        description: "守园人交给你的异景图，直路太快，快到没有回望。",
+        meaning: "文化动作：找异常。"
+      },
+      {
+        id: "unfinished-embroidery",
+        chapterId: "embroidery",
+        rune: "embroidery",
+        icon: "绣",
+        name: "未完成绣样",
+        description: "最后一针留给入梦人，旧梦如何活下去由你选择。",
+        meaning: "文化动作：落最后一针。"
+      }
+    ];
+
+    const npcReplies = {
+      water: {
+        hint: "先别急着选最漂亮的影子。桥、人、灯分别对应守住旧梦、唤醒人群、织入今日，你选的是看见苏州的方式。",
+        culture: "平江水巷不是背景板，它保存的是水路、街巷和人的日常关系。看倒影，其实是在看城市如何把过去留在今天。",
+        risk: "这里没有绝对错误，但你的选择会改变梦笺倾向。系统会记住你更偏向守、唤，还是织。"
+      },
+      sound: {
+        hint: "注意三条线索都指向“续”。这句唱词缺的不是回到旧窗，而是让后来的人接住声音。",
+        culture: "评弹不是只被保存的老声音，它需要听众继续理解、转述和再传播。所以这一章的动作是补唱词。",
+        risk: "选错会让梦谱完整度下降，但不会卡关。错误会触发文化解释，让你知道哪条线索被忽略了。"
+      },
+      opera: {
+        hint: "梦中人害怕的不是醒来这件事，而是醒来后没有人再听懂她为什么入梦。",
+        culture: "昆曲在这里不是舞台符号，而是梦境、执念和情绪的角色化表达。你是在辨认一场梦为何仍要被讲述。",
+        risk: "这里偏价值判断，不硬判错。你的选择会影响最终更接近守梦、唤梦还是织梦。"
+      },
+      garden: {
+        hint: "不要选最像园林的景。异常景象反而是最不符合园林逻辑的那一个：一眼看尽的直路。",
+        culture: "苏州园林讲究藏、借、框、转。它不是把景一次性给你，而是让你在移动和回望中慢慢发现。",
+        risk: "这一章有明确谜题。选错会扣完整度，但系统会告诉你为什么漏窗、曲廊、假山都不是异常。"
+      },
+      embroidery: {
+        hint: "最后一针不是考古题，而是态度题。你想保留旧样、让梦醒来，还是把自己的故事织进去？",
+        culture: "苏绣代表精细工艺，也适合表达“亲手完成”。这一章让玩家从旁观者变成最后一针的参与者。",
+        risk: "最后一章会强化你的结局倾向。它不会判错，但会明显影响最终梦笺身份。"
+      }
+    };
+
+    const chapters = [
+      {
+        id: "water",
+        title: "入梦平江",
+        place: "平江路水巷",
+        scene: "scene-water",
+        artifact: "倒影碎片",
+        npc: "说书人",
+        avatar: "书",
+        portrait: "assets/npc-storyteller.png",
+        role: "旧书场的收梦人",
+        line: "水面少了一道影，故事就少了一个听客。",
+        intent: "他不求你修复风景，只求你先证明：你看见的平江，不只是打卡背景。",
+        rune: "water",
+        story: "平江河面很安静，安静得像忘了流动。说书人指向水中：你看，倒影少了一样东西。",
+        task: "选择一段倒影记忆。是桥，是人，还是灯？",
+        choices: [
+          { title: "桥影", text: "桥连着两岸，也连着旧日与今日。", tendency: "guard" },
+          { title: "人影", text: "没有走过这里的人，水巷只是空景。", tendency: "awaken" },
+          { title: "灯影", text: "灯亮起来，旧梦才有了新的入口。", tendency: "weave" }
+        ],
+        feedbackTitle: "水纹归位",
+        feedback: "梦谱第一页恢复了：平江河不是风景，它是通向旧梦的路。"
+      },
+      {
+        id: "sound",
+        title: "断句说书",
+        place: "评弹书场意象点",
+        scene: "scene-sound",
+        artifact: "残缺唱词",
+        npc: "说书人",
+        avatar: "弦",
+        portrait: "assets/npc-storyteller.png",
+        role: "断弦后的说书人",
+        line: "一回书若没了收尾，听客会把整座城忘在半句里。",
+        intent: "他把残缺唱词交给你，是要确认旧声能否被今天的人接住。",
+        rune: "sound",
+        story: "说书人拨了拨弦，却忽然停住。“怪了，这一回书，少了一句收尾。”少了这一句，声纹便无法归位。",
+        task: "根据线索补全残缺唱词：“一河灯影入平江，半句清音……”",
+        clues: [
+          { title: "声场线索", text: "上句已经入了平江，下一句不该只停在旧窗里。" },
+          { title: "NPC 线索", text: "说书人说，旧声要被今天的人接住。" },
+          { title: "梦谱线索", text: "这枚声纹缺的不是保存，而是“续”。" }
+        ],
+        choices: [
+          { title: "落在旧时窗", text: "让声音回到它原来的地方。", tendency: "guard", wrong: true, hint: "这句太像封存，和“续”的线索冲突。" },
+          { title: "唤醒梦中人", text: "让声音穿过旧梦，叫醒沉睡的人。", tendency: "awaken", wrong: true, hint: "这句能接梦，却没有回应说书人的“后来人”。" },
+          { title: "借你续新章", text: "让后来的人把故事接着说下去。", tendency: "weave", correct: true, hint: "声纹被接住了：旧声不是回放，而是续说。" }
+        ],
+        feedbackTitle: "声纹归位",
+        feedback: "梦谱里终于有了声音。可那声音，似乎正从一场旧梦里传来。"
+      },
+      {
+        id: "opera",
+        title: "曲中梦影",
+        place: "昆曲戏台意象点",
+        scene: "scene-opera",
+        artifact: "梦中花笺",
+        npc: "梦中人",
+        avatar: "曲",
+        portrait: "assets/npc-dreamer.png",
+        role: "从昆曲梦里醒来的影子",
+        line: "我不怕醒，我怕醒来以后，无人记得我为何入梦。",
+        intent: "她要你判断自己的执念，也是在判断这座城该被封存，还是被重新讲述。",
+        rune: "opera",
+        story: "水声与弦声相接，一个身影从曲词里走出。她说：“我记得一座园，也记得一场梦。可我忘了，我为何不愿醒来。”",
+        task: "判断梦中人的执念。她真正害怕失去的是什么？",
+        choices: [
+          { title: "她想守住旧梦", text: "有些梦一醒，便再也回不去了。", tendency: "guard" },
+          { title: "她想从梦中醒来", text: "梦若不能照进今日，只会成为困住人的园。", tendency: "awaken" },
+          { title: "她想有人续写这场梦", text: "旧梦不必结束，它可以换一种方式继续。", tendency: "weave" }
+        ],
+        feedbackTitle: "曲纹归位",
+        feedback: "梦中人低声说：原来，我怕的不是醒来。我怕醒来以后，再无人听懂这场梦。"
+      },
+      {
+        id: "garden",
+        title: "园中第五景",
+        place: "园林外圈",
+        scene: "scene-garden",
+        artifact: "第五景图",
+        npc: "守园人",
+        avatar: "园",
+        portrait: "assets/npc-gardener.png",
+        role: "守住转折的人",
+        line: "园林最忌一眼看尽，人生也是。",
+        intent: "他故意把错误答案摆在你面前，要看你是否真的理解苏州园林的藏与借。",
+        rune: "garden",
+        story: "守园人拦住你：“园中有四景，其中一景不是园林，是遗忘伪造的直路。真正的园，从不把答案放在一眼看尽的地方。”",
+        task: "找出异常景象。",
+        clues: [
+          { title: "园林线索", text: "漏窗、曲廊、假山都在制造遮挡和转折。" },
+          { title: "异常线索", text: "遗忘喜欢“省力”：一眼看尽，不必回望。" },
+          { title: "判断规则", text: "真正的答案不是最美的一项，而是最不像苏州园林的一项。" }
+        ],
+        choices: [
+          { title: "漏窗借景", text: "以窗框景，借远入近。", tendency: "guard", wrong: true, hint: "漏窗是园林的“借”，不是异常。" },
+          { title: "曲廊转折", text: "转身处，风景才慢慢打开。", tendency: "awaken", wrong: true, hint: "曲廊正是苏州园林的节奏。" },
+          { title: "假山藏径", text: "山中有路，路里有谜。", tendency: "weave", wrong: true, hint: "藏径是园林的谜面，不是遗忘。" },
+          { title: "镜中直路", text: "一眼望尽，看似省力，却最像遗忘。", tendency: null, correct: true, hint: "你识破了遗忘：直路太快，快到没有回望。" }
+        ],
+        feedbackTitle: "园纹归位",
+        feedback: "守园人点头：直路最省力，也最容易忘记回望。你开始明白，苏州的答案常藏在转身之后。"
+      },
+      {
+        id: "embroidery",
+        title: "绣成一梦",
+        place: "苏绣 / 苏博片区",
+        scene: "scene-embroidery",
+        artifact: "未完成绣样",
+        npc: "绣娘与守卷人",
+        avatar: "绣",
+        portrait: "assets/npc-embroiderer.png",
+        role: "最后一针的织梦者",
+        line: "线可以照旧走，梦不能照旧活。",
+        intent: "她把最后一针留给你，因为这场旅程必须由玩家亲手选择如何收束。",
+        rune: "embroidery",
+        story: "绣娘展开一幅未完成的纹样。水、声、曲、园都已归位，只差最后一针。守卷人问你：“入梦人，你要怎样修复姑苏旧梦？”",
+        task: "选择你的修复方式。",
+        choices: [
+          { title: "按古法修复", text: "尽量保留旧梦原来的样子。", tendency: "guard", weight: 2 },
+          { title: "让梦中人醒来", text: "让旧梦走到今天的人群中。", tendency: "awaken", weight: 2 },
+          { title: "把我的故事织进去", text: "让这趟旅程成为梦谱的新一页。", tendency: "weave", weight: 2 }
+        ],
+        feedbackTitle: "绣纹归位",
+        feedback: "绣线穿过梦谱，五枚梦纹在纸上亮起。姑苏旧梦没有消失。它只是等一个今天的人，把它重新读一遍。"
+      }
+    ];
+
+    const results = {
+      guard: {
+        title: "守梦人",
+        text: "你选择把旧梦轻轻合上，像合上一册不忍折角的古书。水声、唱词、园窗与绣线，都回到了原本的位置。从此以后，每当你走过平江路，总会比旁人多听见半句旧曲。",
+        quote: "旧梦不旧，只是需要有人慢下来听。",
+        seal: "守",
+        routeName: "慢听旧梦线",
+        routeText: "平江水巷起步，重点停留评弹书场与园林外圈，适合慢走、听声、看窗与回望。",
+        note: "你的梦笺偏向保存与辨认。线下体验时，更适合把每个点位当成一页旧书慢慢翻。"
+      },
+      awaken: {
+        title: "唤梦人",
+        text: "你没有把梦留在过去。你推开那扇花窗，让曲中人走到今日的街巷里。姑苏不只属于旧时光，也属于每一个重新理解它的人。",
+        quote: "醒来的不是梦，是你看见城市的方式。",
+        seal: "唤",
+        routeName: "今昔对照线",
+        routeText: "从平江路进入，再转向昆曲与苏博片区，适合把古典意象和今日城市生活并置观察。",
+        note: "你的梦笺偏向唤醒与转译。线下体验时，重点不是寻找古意，而是看它如何进入今天。"
+      },
+      weave: {
+        title: "织梦人",
+        text: "你把自己的脚步织进了梦谱。从这一刻起，姑苏旧梦多了一页新的注脚。那一页不属于古人，也不只属于 AI，它属于你和这座城共同写下的今天。",
+        quote: "传承不是复刻旧梦，而是让新的人继续做梦。",
+        seal: "织",
+        routeName: "共创续写线",
+        routeText: "平江、评弹、园林、苏绣串联成创作采样路线，适合边走边生成自己的梦笺文本。",
+        note: "你的梦笺偏向共创与续写。线下体验时，最适合把观察、选择和个人记忆一起织进作品。"
+      }
+    };
+
+    const state = {
+      screen: "home",
+      history: [],
+      identity: null,
+      tendency: { guard: 0, awaken: 0, weave: 0 },
+      collectedRunes: [],
+      inventory: [],
+      choiceRecords: [],
+      lastChoiceRecord: null,
+      currentChapter: 0,
+      integrity: 100,
+      finalChoice: null
+    };
+
+    const screens = {
+      home: document.getElementById("homeScreen"),
+      intro: document.getElementById("introScreen"),
+      identity: document.getElementById("identityScreen"),
+      map: document.getElementById("mapScreen"),
+      place: document.getElementById("placeScreen"),
+      chapter: document.getElementById("chapterScreen"),
+      feedback: document.getElementById("feedbackScreen"),
+      result: document.getElementById("resultScreen"),
+      route: document.getElementById("routeScreen"),
+      test: document.getElementById("testScreen"),
+      pitch: document.getElementById("pitchScreen")
+    };
+
+    function showScreen(name, options = {}) {
+      if (!screens[name]) return;
+      if (options.record !== false && state.screen && state.screen !== name) {
+        state.history.push({
+          screen: state.screen,
+          currentChapter: options.historyChapter ?? state.currentChapter
+        });
+        if (state.history.length > 30) state.history.shift();
+      }
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      state.screen = name;
+      document.querySelector("main").scrollTop = 0;
+      renderHeader();
+    }
+
+    function renderHeader() {
+      document.getElementById("identityPill").textContent = state.identity ? state.identity.name : "未入梦";
+      document.getElementById("integrityText").textContent = `${state.integrity}%`;
+      document.getElementById("integrityBar").style.width = `${state.integrity}%`;
+      const backButton = document.getElementById("backButton");
+      backButton.classList.toggle("active", state.history.length > 0);
+    }
+
+    function goBack() {
+      const previous = state.history.pop();
+      if (!previous) {
+        toast("已经在当前路径的起点了。");
+        renderHeader();
+        return;
+      }
+      state.currentChapter = previous.currentChapter ?? state.currentChapter;
+      if (previous.screen === "map") renderMap();
+      if (previous.screen === "result") renderResult();
+      if (previous.screen === "chapter") {
+        renderChapter({ record: false });
+        return;
+      }
+      showScreen(previous.screen, { record: false });
+    }
+
+    function renderIdentityChoices() {
+      const container = document.getElementById("identityChoices");
+      container.innerHTML = identities.map(item => `
+        <button class="btn choice" data-identity="${item.id}">
+          <strong>${item.name}</strong>
+          <small>${item.text}</small>
+        </button>
+      `).join("");
+    }
+
+    function selectIdentity(id) {
+      const identity = identities.find(item => item.id === id);
+      state.identity = identity;
+      state.tendency[identity.tendency] += 1;
+      toast("你的梦印已落下。第一页梦谱正在平江水巷等你。");
+      renderMap();
+      showScreen("map");
+    }
+
+    function startJudgeDemo() {
+      if (!state.identity) {
+        const identity = identities.find(item => item.id === "weave") || identities[0];
+        state.identity = identity;
+        state.tendency[identity.tendency] += 1;
+      }
+      state.currentChapter = 1;
+      toast("评委速览：已跳转到最能展示玩法的线索谜题。");
+      renderChapter();
+    }
+
+    function renderRunes(targetId) {
+      const container = document.getElementById(targetId);
+      container.innerHTML = runes.map(rune => {
+        const collected = state.collectedRunes.includes(rune.id);
+        if (targetId === "resultRunes") {
+          return `
+            <div class="archive-rune" title="${rune.name}">
+              <img src="${rune.image}" alt="${rune.name}">
+            </div>
+          `;
+        }
+        return `
+          <div class="rune ${collected ? "collected" : ""}">
+            ${collected ? `<img src="${rune.image}" alt="${rune.name}">` : ""}
+            <span class="rune-symbol">${collected ? rune.symbol : "?"}</span>
+            <span class="rune-name">${rune.name}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getChapterStatus(chapter, index) {
+      if (state.collectedRunes.includes(chapter.rune)) {
+        return { key: "done", label: "已完成", button: "回看" };
+      }
+      if (index > state.currentChapter) {
+        return { key: "locked", label: "未解锁", button: "锁定" };
+      }
+      if (index === state.currentChapter) {
+        return { key: "current", label: "进行中", button: "执行任务" };
+      }
+      return { key: "ready", label: "可进入", button: "进入" };
+    }
+
+    function getChapterAction(chapter) {
+      const actions = {
+        water: "观察水面倒影，在桥影、人影、灯影之间选择你看见的平江记忆。",
+        sound: "阅读三条线索，补全说书人缺失的唱词收尾。",
+        opera: "听梦中人的委托，判断她真正害怕失去的是什么。",
+        garden: "对照园林线索，找出最不像苏州园林观看逻辑的异常景象。",
+        embroidery: "选择最后一针的修复方式，把你的理解织进姑苏梦谱。"
+      };
+      return actions[chapter.id] || chapter.task;
+    }
+
+    function renderQuestPanel(targetId, index = state.currentChapter) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      if (state.collectedRunes.length === chapters.length) {
+        target.innerHTML = `
+          <div class="quest-topline">
+            <span class="quest-kicker">当前任务</span>
+            <span class="quest-status">已完成</span>
+          </div>
+          <div class="quest-title">五枚梦纹已经归位</div>
+          <div class="quest-text">下一步：查看你的姑苏梦笺，确认结局称号、梦谱完整度和推荐线下路线。</div>
+          <div class="quest-next">验收点：玩家完成全流程后，不是“结束页面”，而是得到可分享、可解释、可线下重走的结果。</div>
+        `;
+        return;
+      }
+      const chapter = chapters[index] || chapters[state.currentChapter];
+      const status = getChapterStatus(chapter, index);
+      const rune = runes.find(item => item.id === chapter.rune);
+      target.innerHTML = `
+        <div class="quest-topline">
+          <span class="quest-kicker">当前任务 · 第 ${index + 1} 章</span>
+          <span class="quest-status">${status.label}</span>
+        </div>
+        <div class="quest-title">${chapter.title}：${chapter.artifact}</div>
+        <div class="quest-text">${getChapterAction(chapter)}</div>
+        <div class="quest-next">目标：在「${chapter.place}」完成任务，获得「${rune ? rune.name : "梦纹"}」。</div>
+      `;
+    }
+
+    function getInventoryItemByChapter(chapter) {
+      return inventoryItems.find(item => item.chapterId === chapter.id);
+    }
+
+    function collectInventoryItem(chapter) {
+      const item = getInventoryItemByChapter(chapter);
+      if (item && !state.inventory.includes(item.id)) {
+        state.inventory.push(item.id);
+      }
+      return item;
+    }
+
+    function renderInventoryPanel(targetId, options = {}) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const collectedItems = inventoryItems.filter(item => state.inventory.includes(item.id));
+      const latestId = options.latestId;
+      const title = options.title || "线索背包";
+      const emptyText = options.emptyText || "还没有线索。完成章节后，文化要素会变成可收集、可回看的线索道具。";
+      target.innerHTML = `
+        <div class="inventory-head">
+          <h3>${title}</h3>
+          <span class="inventory-count">${collectedItems.length}/5</span>
+        </div>
+        ${latestId ? `<div class="inventory-gain">新线索入袋</div>` : ""}
+        <div class="inventory-list">
+          ${collectedItems.length
+            ? collectedItems.map(item => `
+              <div class="inventory-item ${item.id === latestId ? "latest" : ""}">
+                <div class="inventory-icon">${item.icon}</div>
+                <div>
+                  <strong>${item.id === latestId ? `新线索入袋：${item.name} · 新获得` : item.name}</strong>
+                  <span>${item.description}</span>
+                  <span>${item.meaning}</span>
+                </div>
+              </div>
+            `).join("")
+            : `<div class="inventory-empty">${emptyText}</div>`
+          }
+        </div>
+      `;
+    }
+
+    function getTendencyLabel(tendency) {
+      const labels = {
+        guard: "守梦倾向",
+        awaken: "唤梦倾向",
+        weave: "织梦倾向"
+      };
+      return labels[tendency] || "辨识判断";
+    }
+
+    function getChoiceExplanation(record) {
+      if (!record) return "";
+      if (record.wrong) {
+        return `这次选择让梦谱完整度下降 ${Math.abs(record.integrityDelta)}%，但也保留了你的判断痕迹。错误不是失败，而是让文化解释变得更具体。`;
+      }
+      if (record.correct) {
+        return "这次选择命中了关键线索，梦谱完整度保持稳定。系统会把它记入你的结局依据。";
+      }
+      return "这次选择不分对错，它会改变你的梦笺倾向，并影响最后更接近哪一种入梦身份。";
+    }
+
+    function renderImpactPanel(targetId, record = state.lastChoiceRecord) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      if (!record) {
+        target.innerHTML = "";
+        return;
+      }
+      target.innerHTML = `
+        <h3>本次选择影响</h3>
+        <div class="impact-grid">
+          <div class="impact-chip">${record.choiceTitle}</div>
+          <div class="impact-chip">${getTendencyLabel(record.tendency)}</div>
+          <div class="impact-chip ${record.integrityDelta < 0 ? "warning" : ""}">
+            完整度 ${record.integrityDelta < 0 ? record.integrityDelta : "不变"}
+          </div>
+        </div>
+        <div class="impact-text">${getChoiceExplanation(record)}</div>
+      `;
+    }
+
+    function renderChoiceLogPanel(targetId, options = {}) {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const title = options.title || "选择记录";
+      const records = options.limit ? state.choiceRecords.slice(-options.limit) : state.choiceRecords;
+      target.innerHTML = `
+        <h3>${title}</h3>
+        <div class="choice-log-list">
+          ${records.length
+            ? records.map(record => `
+              <div class="choice-log-item">
+                <strong>${record.chapterTitle}：${record.choiceTitle}</strong>
+                ${getTendencyLabel(record.tendency)} · ${record.wrong ? "线索冲突" : record.correct ? "命中线索" : "价值选择"} · 完整度 ${record.integrityDelta < 0 ? record.integrityDelta : "不变"}
+              </div>
+            `).join("")
+            : `<div class="choice-log-empty">还没有选择记录。完成章节后，系统会在这里记住你如何理解姑苏旧梦。</div>`
+          }
+        </div>
+      `;
+    }
+
+    function renderMap() {
+      renderRunes("runeGrid");
+      const complete = state.collectedRunes.length;
+      document.getElementById("mapDesc").textContent = complete === 5
+        ? "五枚梦纹已经归位。姑苏梦笺正在等待生成。"
+        : `已找回 ${complete}/5 枚梦纹。下一章正在等待入梦人。`;
+      renderQuestPanel("mapQuestPanel");
+      renderInventoryPanel("mapInventoryPanel");
+      renderChoiceLogPanel("mapChoiceLogPanel", { limit: 3 });
+
+      const list = document.getElementById("chapterList");
+      list.innerHTML = chapters.map((chapter, index) => {
+        const status = getChapterStatus(chapter, index);
+        const locked = status.key === "locked";
+        return `
+          <div class="chapter-item ${status.key}">
+            <div>
+              <strong>${index + 1}. ${chapter.title}</strong>
+              <div class="chapter-meta">${chapter.place} · ${chapter.npc}</div>
+              <div class="chapter-state">${status.label} · ${getChapterAction(chapter)}</div>
+            </div>
+            <button class="tag" ${locked ? "disabled" : ""} data-chapter="${index}">${status.button}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openPlace(index) {
+      if (index > state.currentChapter) return;
+      if (state.collectedRunes.length === 5) {
+        renderResult();
+        showScreen("result");
+        return;
+      }
+      state.currentChapter = index;
+      const chapter = chapters[index];
+      document.getElementById("placeChapter").textContent = `第 ${index + 1} 章`;
+      document.getElementById("placeTitle").textContent = `你已抵达：${chapter.place}`;
+      document.getElementById("placeText").textContent = "线下体验时，请在此点位附近停留 3-5 分钟，观察周围，再开启任务。线上 Demo 可直接预览。";
+      renderQuestPanel("placeQuestPanel", index);
+      showScreen("place");
+    }
+
+    function simulateRouteTrigger(index) {
+      const chapter = chapters[index];
+      if (!chapter) return;
+      if (!state.identity) {
+        const identity = identities.find(item => item.id === "weave") || identities[0];
+        state.identity = identity;
+        state.tendency[identity.tendency] += 1;
+      }
+      state.currentChapter = index;
+      document.getElementById("placeChapter").textContent = `线下触发 · 第 ${index + 1} 站`;
+      document.getElementById("placeTitle").textContent = `你已抵达：${chapter.place}`;
+      document.getElementById("placeText").textContent = "模拟扫码成功。真实落地时，这一步会由点位二维码或定位围栏触发；当前 Demo 直接进入该站任务，用来验证线下交互链路。";
+      renderQuestPanel("placeQuestPanel", index);
+      toast(`模拟扫码：已触发「${chapter.place}」任务。`);
+      showScreen("place");
+    }
+
+    function renderChapter(options = {}) {
+      const chapter = chapters[state.currentChapter];
+      const scene = document.getElementById("chapterScene");
+      scene.className = `scene-panel ${chapter.scene}`;
+      document.getElementById("sceneLabel").textContent = `${chapter.place} · ${chapter.artifact}`;
+      document.getElementById("chapterAvatar").innerHTML = chapter.portrait
+        ? `<img src="${chapter.portrait}" alt="${chapter.npc}">`
+        : chapter.avatar;
+      document.getElementById("chapterNpc").textContent = `AI NPC · ${chapter.npc}`;
+      document.getElementById("chapterNpcRole").textContent = chapter.role;
+      document.getElementById("chapterNpcLine").textContent = chapter.line;
+      document.getElementById("chapterStory").textContent = chapter.story;
+      document.getElementById("chapterNpcIntent").textContent = chapter.intent;
+      renderNpcAnswer("idle");
+      renderQuestPanel("chapterQuestPanel", state.currentChapter);
+      document.getElementById("chapterPlace").textContent = chapter.artifact;
+      document.getElementById("chapterTitle").textContent = chapter.title;
+      document.getElementById("chapterTask").textContent = chapter.task;
+      const clueBoard = document.getElementById("chapterClues");
+      if (chapter.clues?.length) {
+        clueBoard.classList.add("active");
+        clueBoard.innerHTML = chapter.clues.map(clue => `
+          <div class="clue">
+            <strong>${clue.title}</strong>
+            ${clue.text}
+          </div>
+        `).join("");
+      } else {
+        clueBoard.classList.remove("active");
+        clueBoard.innerHTML = "";
+      }
+      document.getElementById("chapterChoices").innerHTML = chapter.choices.map((choice, index) => `
+        <button class="btn choice" data-choice="${index}" data-correct="${choice.correct ? "true" : "false"}">
+          <strong>${choice.title}</strong>
+          <small>${choice.text}</small>
+        </button>
+      `).join("");
+      showScreen("chapter", options);
+    }
+
+    function renderNpcAnswer(type) {
+      const chapter = chapters[state.currentChapter];
+      const answer = document.getElementById("npcAnswer");
+      if (!answer) return;
+      if (type === "idle") {
+        answer.innerHTML = `
+          <strong>AI NPC · ${chapter.npc}</strong>
+          你可以向我追问提示、文化解释或选择风险。当前版本为前端模拟，后续可接入真实大模型，让 NPC 根据玩家进度、线索和选择动态回应。
+        `;
+        return;
+      }
+      const replies = npcReplies[chapter.id] || {};
+      const labels = {
+        hint: "任务提示",
+        culture: "文化解释",
+        risk: "选择风险"
+      };
+      answer.innerHTML = `
+        <strong>AI NPC · ${chapter.npc}回应：${labels[type] || "追问"}</strong>
+        ${replies[type] || "这条追问还没有配置。后续真实 AI 版本会根据玩家问题即时生成回应。"}
+      `;
+    }
+
+    function selectChoice(index) {
+      const chapter = chapters[state.currentChapter];
+      const choice = chapter.choices[index];
+      if (state.collectedRunes.includes(chapter.rune)) {
+        toast("这一章已经完成，回看时不会重复计算选择影响。");
+        return;
+      }
+      const weight = choice.weight || 1;
+      let integrityDelta = 0;
+      if (choice.tendency) state.tendency[choice.tendency] += weight;
+      if (state.currentChapter === chapters.length - 1 && choice.tendency) state.finalChoice = choice.tendency;
+      if (choice.wrong) {
+        const penalty = chapter.clues?.length ? 3 : 5;
+        state.integrity = Math.max(60, state.integrity - penalty);
+        integrityDelta = -penalty;
+        toast(choice.hint || "梦谱轻轻裂开一道细痕。你仍获得梦纹，但梦笺会记住这次迟疑。");
+      } else if (choice.correct && choice.hint) {
+        toast(choice.hint);
+      }
+      const record = {
+        chapterId: chapter.id,
+        chapterTitle: chapter.title,
+        choiceTitle: choice.title,
+        choiceText: choice.text,
+        tendency: choice.tendency,
+        correct: Boolean(choice.correct),
+        wrong: Boolean(choice.wrong),
+        integrityDelta
+      };
+      state.choiceRecords.push(record);
+      state.lastChoiceRecord = record;
+      collectRune(chapter);
+    }
+
+    function collectRune(chapter) {
+      if (!state.collectedRunes.includes(chapter.rune)) {
+        state.collectedRunes.push(chapter.rune);
+      }
+      const inventoryItem = collectInventoryItem(chapter);
+      const rune = runes.find(r => r.id === chapter.rune);
+      document.getElementById("feedbackRune").textContent = `获得 ${rune.name}`;
+      const runeImage = document.getElementById("feedbackRuneImage");
+      runeImage.src = rune.image;
+      runeImage.alt = rune.name;
+      document.getElementById("feedbackTitle").textContent = chapter.feedbackTitle;
+      document.getElementById("feedbackText").textContent = chapter.feedback;
+      renderImpactPanel("feedbackImpactPanel", state.lastChoiceRecord);
+      renderInventoryPanel("feedbackInventoryPanel", {
+        title: "新线索入袋",
+        latestId: inventoryItem?.id,
+        emptyText: "这一章没有获得新线索。"
+      });
+      showScreen("feedback");
+    }
+
+    function continueAfterFeedback() {
+      const completedChapter = state.currentChapter;
+      if (state.currentChapter < chapters.length - 1) {
+        state.currentChapter += 1;
+        renderMap();
+        showScreen("map", { historyChapter: completedChapter });
+      } else {
+        renderResult();
+        showScreen("result");
+      }
+    }
+
+    function getResultType() {
+      const entries = Object.entries(state.tendency).sort((a, b) => b[1] - a[1]);
+      if (entries[0][1] === entries[1][1] && state.finalChoice) return state.finalChoice;
+      return entries[0][0];
+    }
+
+    function buildDreamSlip(result, identityName, integrityNote) {
+      const collectedItems = inventoryItems.filter(item => state.inventory.includes(item.id));
+      const itemNames = collectedItems.map(item => item.name).join("、") || "尚未归档的线索";
+      const lastChoice = state.choiceRecords[state.choiceRecords.length - 1];
+      const finalChoiceLine = lastChoice
+        ? `最后，你在“${lastChoice.chapterTitle}”中选择了“${lastChoice.choiceTitle}”，这让梦谱偏向${getTendencyLabel(lastChoice.tendency)}。`
+        : "你还没有留下关键选择，梦谱仍在等待第一笔。";
+      const typeLines = {
+        guard: "你没有急着改写这座城，而是先替它把旧声、旧影、旧纹一一收好。",
+        awaken: "你没有把姑苏留在旧梦里，而是让它从唱词、花窗与水巷中走向今天。",
+        weave: "你把自己的脚步织进了姑苏旧梦，让这趟旅程成为梦谱中新的一页。"
+      };
+      return [
+        `《姑苏梦笺 · ${result.title}》`,
+        `入梦身份：${identityName}｜梦谱完整度：${state.integrity}%（${integrityNote}）`,
+        `你收集了${itemNames}。${typeLines[getResultType()]}`,
+        finalChoiceLine,
+        `若重走线下路线，建议选择“${result.routeName}”：${result.routeText}`
+      ].join("\n");
+    }
+
+    function renderResult() {
+      const type = getResultType();
+      const result = results[type];
+      const identityName = state.identity ? state.identity.name : "入梦人";
+      const integrityNote = state.integrity >= 90
+        ? "完整梦笺"
+        : state.integrity >= 70
+          ? "微残梦笺"
+          : "残缺梦笺";
+      document.getElementById("resultMeta").innerHTML = `
+        <span>${identityName}</span>
+        <span>${integrityNote}</span>
+        <span>${state.integrity}%</span>
+      `;
+      document.getElementById("resultTitle").textContent = result.title;
+      document.getElementById("resultSeal").textContent = result.seal;
+      document.getElementById("resultText").textContent = result.text;
+      document.getElementById("resultQuote").textContent = result.quote;
+      document.getElementById("dreamSlipText").textContent = buildDreamSlip(result, identityName, integrityNote);
+      document.getElementById("resultSummary").innerHTML = `
+        <div class="summary-item">
+          <small>入梦身份</small>
+          <strong>${identityName}</strong>
+        </div>
+        <div class="summary-item">
+          <small>梦纹归档</small>
+          <strong>${state.collectedRunes.length}/5 枚</strong>
+        </div>
+        <div class="summary-item">
+          <small>梦谱完整度</small>
+          <strong>${state.integrity}% · ${integrityNote}</strong>
+        </div>
+        <div class="summary-item">
+          <small>关键选择</small>
+          <strong>${state.choiceRecords.length} 条记录</strong>
+        </div>
+      `;
+      document.getElementById("resultNote").textContent = result.note;
+      document.getElementById("resultRoute").innerHTML = `
+        <div>
+          <strong>${result.routeName}</strong>
+          ${result.routeText}
+        </div>
+        <div>
+          <strong>预计时长 90-120 分钟</strong>
+          可按“平江路水巷 → 评弹/书场 → 昆曲/戏曲意象点 → 园林外圈 → 苏绣/苏博片区”完成。
+        </div>
+      `;
+      renderRunes("resultRunes");
+      renderChoiceLogPanel("resultChoiceLogPanel", { title: "关键选择归档" });
+      renderInventoryPanel("resultInventoryPanel", { title: "线索背包归档" });
+    }
+
+    async function copyDreamSlip() {
+      const text = document.getElementById("dreamSlipText")?.textContent?.trim();
+      if (!text) {
+        toast("还没有可复制的梦笺。");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("梦笺文案已复制，可以粘贴到参赛说明或演示稿里。");
+      } catch (error) {
+        toast("浏览器限制了复制权限，请手动选中文案复制。");
+      }
+    }
+
+    function openDreamSlip() {
+      if (state.collectedRunes.length < chapters.length) {
+        toast("收集五枚梦纹后，会在这里生成你的专属姑苏梦笺。");
+        renderMap();
+        showScreen("map");
+        return;
+      }
+      renderResult();
+      showScreen("result");
+    }
+
+    function explainDreamBook() {
+      toast("《姑苏梦谱》不是一本书，而是一座城市被记住的方式。一句唱词、一扇花窗、一段水声、一针绣线，都可能是梦谱的一页。");
+    }
+
+    function restart() {
+      state.identity = null;
+      state.history = [];
+      state.tendency = { guard: 0, awaken: 0, weave: 0 };
+      state.collectedRunes = [];
+      state.inventory = [];
+      state.choiceRecords = [];
+      state.lastChoiceRecord = null;
+      state.currentChapter = 0;
+      state.integrity = 100;
+      state.finalChoice = null;
+      renderHeader();
+      renderMap();
+      showScreen("home");
+    }
+
+    let toastTimer;
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    document.addEventListener("click", event => {
+      const actionEl = event.target.closest("[data-action]");
+      const identityEl = event.target.closest("[data-identity]");
+      const chapterEl = event.target.closest("[data-chapter]");
+      const choiceEl = event.target.closest("[data-choice]");
+      const npcAskEl = event.target.closest("[data-npc-ask]");
+      const routeTriggerEl = event.target.closest("[data-route-trigger]");
+
+      if (identityEl) selectIdentity(identityEl.dataset.identity);
+      if (chapterEl) openPlace(Number(chapterEl.dataset.chapter));
+      if (choiceEl) selectChoice(Number(choiceEl.dataset.choice));
+      if (npcAskEl) renderNpcAnswer(npcAskEl.dataset.npcAsk);
+      if (routeTriggerEl) simulateRouteTrigger(Number(routeTriggerEl.dataset.routeTrigger));
+
+      if (!actionEl) return;
+      const action = actionEl.dataset.action;
+      if (action === "back") {
+        goBack();
+        return;
+      }
+      if (action === "home") showScreen("home");
+      if (action === "intro") showScreen("intro");
+      if (action === "demo") startJudgeDemo();
+      if (action === "test") showScreen("test");
+      if (action === "pitch") showScreen("pitch");
+      if (action === "identity") showScreen("identity");
+      if (action === "explain") explainDreamBook();
+      if (action === "map") { renderMap(); showScreen("map"); }
+      if (action === "route") showScreen("route");
+      if (action === "arrive" || action === "preview") renderChapter();
+      if (action === "continue") continueAfterFeedback();
+      if (action === "copyDreamSlip") copyDreamSlip();
+      if (action === "dreamSlip") openDreamSlip();
+      if (action === "restart") restart();
+    });
+
+    renderIdentityChoices();
+    renderMap();
+    renderHeader();
+  </script>
+</body>
+</html>
